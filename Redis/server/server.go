@@ -1,43 +1,53 @@
 package server
-
 import (
-	
+	"fmt"
 	"io"
 	"log"
 	"net"
 	"strconv"
-
+	"strings"
 
 	"github.com/AtharvGupta360/RedStone/config"
+	"github.com/AtharvGupta360/RedStone/core"
 )
 
-func readCommand(conn net.Conn) (string , error){
-	 
+func readCommand(conn net.Conn) (*core.RedisCmd, error){
 	var buf [1024]byte 
 	n , err := conn.Read(buf[:])
-
 	if err != nil{
-		return "",err
+		return nil, err
 	}
 
-	command := string(buf[:n])
+	// Parse RESP into Go interfaces
+	val , err := core.DecodeArrayStrings(buf[:n])
+	if err != nil {
+		return nil, err
+	}
 
-	return command,nil
-
-
-	
+	return &core.RedisCmd{
+		Cmd:  strings.ToUpper(val[0]),
+		Args: val[1:],
+	}, nil
 }
 
-func respond(cmd string , conn net.Conn) error{
+func RespondError(conn net.Conn,err error) {
+	_,err = conn.Write([]byte( fmt.Sprintf("-%s\r\n",err)))
 
+}
 
-	    _, err := conn.Write([]byte(cmd))
-		if err!=nil{
-			return err 
-		}
+func RespondOk(conn net.Conn) error{
+	_,err := conn.Write([]byte("+OK\r\n"))
+	return err
+}
 
+func respond(cmd *core.RedisCmd, conn net.Conn){
+	// Send an error for "COMMAND" to prevent redis-cli crash
 
-	return nil
+	 err := core.EvalAndRespond(cmd,conn)
+	if err != nil {
+	      RespondError(conn,err)
+	}
+
 }
 func RunSyncTcpServer() {
 
@@ -76,10 +86,8 @@ for {
 
 		}
 
-		log.Println("Command ",cmd)
-		if err = respond(cmd,conn) ; err!=nil{
-			log.Println("error writing" , err)
-		}
+		log.Printf("Parsed Command: %s, Args: %v\n", cmd.Cmd, cmd.Args)
+		respond(cmd, conn)
 
 		
 	}

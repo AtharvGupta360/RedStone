@@ -2,6 +2,7 @@ package core
 
 import (
 	"errors"
+	"fmt"
 )
 
 
@@ -142,4 +143,39 @@ func Decode(data []byte) (interface{}, error) {
 
 	return value, err
 
+}
+
+func DecodeArrayStrings(data []byte) ([]string , error){
+	val , err := Decode(data)
+	if err!=nil{
+		return nil , err
+	}
+	array , ok := val.([]interface{})
+	if !ok {
+		return nil , errors.New("invalid array")
+	}
+	strings := make([]string,len(array))
+	for i , v := range array{
+		strings[i] = v.(string)
+	}
+	return strings , nil
+}
+
+
+func Encode(data interface{},isSimple bool)[] byte{
+
+	switch v := data.(type){
+
+		case string :
+			if isSimple{
+				return []byte(fmt.Sprintf("+%s\r\n","PONG"))
+			}else{
+				return []byte(fmt.Sprintf("$%d\r\n%s\r\n",len(v),v))
+			}
+
+		
+	}
+
+	return []byte{} 
+	
 }
