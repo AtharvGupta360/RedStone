@@ -17,6 +17,6 @@ func setupFlags(){
 func main() {
 	setupFlags()
 	log.Println("Starting the Server")
-	server.RunSyncTcpServer()
+	server.RunAsyncTcpServer()
 	
 }

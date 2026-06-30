@@ -1,3 +1,4 @@
+//go:build linux		
 package server
 import (
 	"fmt"
@@ -11,7 +12,7 @@ import (
 	"github.com/AtharvGupta360/RedStone/core"
 )
 
-func readCommand(conn net.Conn) (*core.RedisCmd, error){
+func readCommand(conn io.ReadWriter) (*core.RedisCmd, error){
 	var buf [1024]byte 
 	n , err := conn.Read(buf[:])
 	if err != nil{
@@ -30,20 +31,20 @@ func readCommand(conn net.Conn) (*core.RedisCmd, error){
 	}, nil
 }
 
-func RespondError(conn net.Conn,err error) {
+func RespondError(conn io.ReadWriter,err error) {
 	_,err = conn.Write([]byte( fmt.Sprintf("-%s\r\n",err)))
 
 }
 
-func RespondOk(conn net.Conn) error{
+func RespondOk(conn io.ReadWriter) error{
 	_,err := conn.Write([]byte("+OK\r\n"))
 	return err
 }
 
-func respond(cmd *core.RedisCmd, conn net.Conn){
+func respond(cmd *core.RedisCmd, conn io.ReadWriter){
 	// Send an error for "COMMAND" to prevent redis-cli crash
 
-	 err := core.EvalAndRespond(cmd,conn)
+	err := core.EvalAndRespond(cmd,conn)
 	if err != nil {
 	      RespondError(conn,err)
 	}

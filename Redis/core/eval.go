@@ -2,10 +2,10 @@ package core
 
 import (
 	"errors"
-	"net"
+	"io"
 )
 
-func EvalAndRespond(cmd *RedisCmd, conn net.Conn) error {
+func EvalAndRespond(cmd *RedisCmd, conn io.ReadWriter) error {
      switch cmd.Cmd{
 	 case "PING" :
 		return evalPING(cmd,conn)
@@ -15,7 +15,7 @@ func EvalAndRespond(cmd *RedisCmd, conn net.Conn) error {
 	
 }
 
-func evalPING(cmd *RedisCmd,conn net.Conn) error {
+func evalPING(cmd *RedisCmd,conn io.ReadWriter) error {
       
 	 var b []byte 
 	if len(cmd.Args)>=2{
