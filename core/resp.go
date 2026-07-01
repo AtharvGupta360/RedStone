@@ -173,7 +173,7 @@ func Encode(data interface{},isSimple bool)[] byte{
 				return []byte(fmt.Sprintf("$%d\r\n%s\r\n",len(v),v))
 			}
 
-		case int64 :
+		case int8,int16,int32,int64 :
 			return []byte(fmt.Sprintf(":%d\r\n",v))
 
 		default :
@@ -182,6 +182,5 @@ func Encode(data interface{},isSimple bool)[] byte{
 		
 	}
 
-	return []byte{} 
 	
 }

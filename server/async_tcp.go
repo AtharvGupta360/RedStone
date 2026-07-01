@@ -6,13 +6,15 @@ import (
 	"log"
 	"net"
 	"syscall"
-
+   "time"
 	"github.com/AtharvGupta360/RedStone/config"
 	"github.com/AtharvGupta360/RedStone/core"
 )
 
 // tracks how many clients are currently connected
 var con_clients int = 0
+var cronFreq time.Duration = 1 * time.Second ;
+var lastCronExecTime time.Time = time.Now()
 
 func RunAsyncTcpServer() error {
 
@@ -73,6 +75,11 @@ func RunAsyncTcpServer() error {
 	}
 
 	for {
+
+		if time.Now().After(lastCronExecTime.Add(cronFreq)){
+			core.DeleteExpiredKeys()
+			lastCronExecTime = time.Now()
+		}
 
 		// wait for events
 		nevents, err := syscall.EpollWait(epollFD, events[:], -1)

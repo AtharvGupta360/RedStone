@@ -22,6 +22,11 @@ func EvalAndRespond(cmd *RedisCmd, conn io.ReadWriter) error {
 		return evalGET(cmd.Args, conn)
 	case "TTL":
 		return evalTTL(cmd.Args, conn)
+	case "DEL":
+		return evalDEL(cmd.Args,conn)
+	case "EXPIRE":
+		return evalEXPIRE(cmd.Args,conn)
+	
 
 	default:
 		return errors.New("ERR unknown command")
@@ -121,7 +126,7 @@ func evalTTL(args []string, conn io.ReadWriter) error {
 	obj := GET(key)
 
 	if obj == nil {
-		log.Println("ihihih")
+		//log.Println("ihihih")
 		conn.Write(RESP_NIL)
 		return nil
 	}
@@ -143,5 +148,50 @@ func evalTTL(args []string, conn io.ReadWriter) error {
 	conn.Write(Encode(int64(durationMs/1000), false))
 
 	return nil
+
+}
+
+func evalDEL(args []string, conn io.ReadWriter) error {
+
+
+  count:= 0
+   for i := 0 ; i<len(args);i++{
+		if DEL(args[i]){
+			count++
+		}
+
+   }
+
+	conn.Write(Encode(int64(count),false))
+	return nil
+
+}
+
+
+func evalEXPIRE(args []string, conn io.ReadWriter) error {
+
+	if len(args)<=1{
+		return  errors.New("(err) error invalid argurments in expire eval function")
+	}
+   
+	var key string = args[0]
+	exDurationSec , err := strconv.ParseInt(args[1],10,64)
+	if err!=nil{
+		return errors.New("(error) ERR value not an integer or out of range")
+	}
+
+	 obj := GET(key)
+	if obj == nil {
+		conn.Write(Encode(int64(0),false))
+		return nil
+	}
+	obj.ExpiresAt = time.Now().UnixMilli()+exDurationSec*1000
+
+	conn.Write(Encode(int64(1),false))
+	return nil
+   
+	
+
+
 
 }
